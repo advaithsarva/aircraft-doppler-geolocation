@@ -1,6 +1,7 @@
 """Run: streamlit run app/research.py. Research data stays on the running host."""
 
 import json
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -16,18 +17,31 @@ from doppler_geo.detection.tracking import detect_events, track_ridge
 from doppler_geo.experiment import run_experiment
 from doppler_geo.visualization.dashboard import show_local_result
 
+_APP_DIR = Path(__file__).resolve().parent
+if str(_APP_DIR) not in sys.path:
+    sys.path.insert(0, str(_APP_DIR))
+import zero_theme
+
 st.set_page_config(page_title="Aircraft Doppler Geolocation", layout="wide")
-st.title("Aircraft Doppler Geolocation")
+zero_theme.register_plotly_template()
+st.markdown(zero_theme.CSS, unsafe_allow_html=True)
+st.markdown(
+    zero_theme.page_head("Aircraft Doppler Geolocation", "Research"),
+    unsafe_allow_html=True,
+)
 st.caption("By Sarva Advaith Narayana · Observations, model predictions and inferences labeled")
 st.info(
     "Research prototype. Use synthetic or explicitly authorized recordings in a bounded test area. "
     "Match scores are not calibrated probabilities."
 )
+with st.sidebar:
+    st.markdown(zero_theme.sidebar_brand(), unsafe_allow_html=True)
 mode = st.sidebar.radio(
     "Research workflow",
     ["Synthetic validation", "Audio annotation", "Authorized local-data search"],
 )
 if mode == "Synthetic validation":
+    st.markdown(zero_theme.section_head("01", "Synthetic validation"), unsafe_allow_html=True)
     snr = st.slider("Synthetic SNR (dB)", -20, 20, -5)
     held = st.checkbox("Independent held-out geometry")
     if st.button("Run complete synthetic experiment"):
@@ -54,6 +68,7 @@ if mode == "Synthetic validation":
         components.html(st.session_state["report"].decode(), height=900, scrolling=True)
         st.json(result["experiment"])
 elif mode == "Audio annotation":
+    st.markdown(zero_theme.section_head("02", "Audio annotation"), unsafe_allow_html=True)
     authorized = st.checkbox("I own or am authorized to analyze this recording")
     upload = st.file_uploader("Authorized recording", type=["wav", "flac", "mp4", "mov", "mkv"])
     if upload and authorized:
@@ -136,6 +151,10 @@ elif mode == "Audio annotation":
                 "application/json",
             )
 else:
+    st.markdown(
+        zero_theme.section_head("03", "Authorized local-data search"),
+        unsafe_allow_html=True,
+    )
     st.write(
         "Run a JSON configuration against local canonical CSV/Parquet and annotation files. "
         "Paths resolve relative to the configuration file on this host. "

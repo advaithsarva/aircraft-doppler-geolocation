@@ -1,0 +1,16 @@
+# ZERO umbrella look (the zero-site dark theme); app/zero_theme.py holds the same values.
+[theme]
+base = "dark"
+primaryColor = "#8EA2F0"
+backgroundColor = "#101014"
+secondaryBackgroundColor = "#1A1A20"
+textColor = "#F2F1EE"
+borderColor = "#2A2A31"
+baseRadius = "none"
+showWidgetBorder = true
+font = "'Space Grotesk':https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap, sans-serif"
+codeFont = "'Geist Mono':https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap, monospace"
+
+[theme.sidebar]
+backgroundColor = "#16161B"
+secondaryBackgroundColor = "#1A1A20"
