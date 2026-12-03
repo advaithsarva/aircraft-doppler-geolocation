@@ -208,9 +208,17 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/experiment":
+            # Bad input is the caller's error (400), not a server fault (500).
+            try:
+                snr_db = float(payload.get("snr_db", -5))
+                if snr_db != snr_db:  # NaN
+                    raise ValueError
+            except (TypeError, ValueError):
+                self._send_json(400, {"error": "snr_db must be a number (clamped to -20..20 dB)"})
+                return
             try:
                 res = _run_synthetic_experiment(
-                    payload.get("snr_db", -5),
+                    snr_db,
                     bool(payload.get("held_out", False)),
                 )
                 self._send_json(200, res)
