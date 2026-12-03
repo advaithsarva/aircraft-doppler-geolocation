@@ -34,14 +34,29 @@ def _post(base, body):
         return e.code, json.loads(e.read())
 
 
-def test_bad_input_is_400_and_good_input_still_works():
+def _serve():
     server = ThreadingHTTPServer(("127.0.0.1", 0), ui.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = "http://127.0.0.1:%d" % server.server_address[1]
+    return server, "http://127.0.0.1:%d" % server.server_address[1]
+
+
+def test_bad_input_is_400():
+    server, base = _serve()
     try:
         for body in BAD:
             status, data = _post(base, body)
             assert status == 400 and data.get("error"), (body, status, data)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_good_input_still_works():
+    # The good path renders a Plotly figure; plotly is the optional "app" extra (pyproject.toml).
+    import pytest
+    pytest.importorskip("plotly", reason="plotly (the optional 'app' extra) is not installed")
+    server, base = _serve()
+    try:
         status, data = _post(base, GOOD)
         assert status == 200, (GOOD, status, data)
         assert isinstance(data, dict) and not data.get("error"), data
@@ -51,5 +66,10 @@ def test_bad_input_is_400_and_good_input_still_works():
 
 
 if __name__ == "__main__":
-    test_bad_input_is_400_and_good_input_still_works()
-    print("PASS test_bad_input_is_400_and_good_input_still_works")
+    test_bad_input_is_400()
+    print("PASS test_bad_input_is_400")
+    if importlib.util.find_spec("plotly") is None:
+        print("SKIP test_good_input_still_works (plotly not installed)")
+    else:
+        test_good_input_still_works()
+        print("PASS test_good_input_still_works")
